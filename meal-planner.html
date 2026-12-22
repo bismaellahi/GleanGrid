@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meal Planner — Glean Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>:root{
+  --green-900:#1d6212; --green-700:#2f8417; --green-500:#48a52d;
+  --btn-green:#2f8417; --accent:#2f8417; --cream:#f1f7ea;
+  --card:#ffffff; --card-border:#e7f0da; --tile:#e8f3da;
+  --ink:#17310e; --muted:#7e8a6e; --input-bg:#eef4e4; --placeholder:#9dab8d;
+  --footer:#1c4d0c;
+  --shadow-card:0 10px 26px rgba(29,98,18,.08);
+  --shadow-btn:0 14px 26px rgba(47,132,23,.30);
+  --radius-card:28px;
+  --red:#b3261e; --red-bg:#fdeaea;
+  --amber:#a8640a; --amber-bg:#fdf3dc;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--cream);color:var(--ink);line-height:1.5}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+input,select{font-family:inherit}
+a{color:var(--accent);text-decoration:none}
+svg{display:block}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{scroll-margin-top:92px}
+
+/* navbar */
+.navbar{position:sticky;top:0;z-index:40;background:rgba(241,247,234,.88);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e0ecd0}
+.navbar-inner{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-tile{width:42px;height:42px;border-radius:14px;flex:none;
+  background:linear-gradient(155deg,var(--green-500),var(--green-900));display:grid;place-items:center}
+.brand-name{font-size:21px;font-weight:900;color:var(--green-900);letter-spacing:.3px}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 auto}
+.nav-links a{color:#5c6449;font-weight:800;font-size:15.5px;padding:8px 14px;border-radius:999px}
+.nav-links a:hover{background:var(--tile);color:var(--accent)}
+.nav-links a.active{background:var(--tile);color:var(--accent)}
+.btn-login{background:var(--btn-green);color:#fff;font-weight:800;font-size:15.5px;
+  padding:11px 22px;border-radius:999px;box-shadow:var(--shadow-btn);
+  display:inline-flex;align-items:center;gap:8px}
+.btn-login .ic{width:18px;height:18px;stroke-width:2.2}
+.btn-cart{position:relative;width:46px;height:46px;border-radius:50%;
+  background:var(--tile);display:grid;place-items:center;color:var(--accent);flex:none}
+.btn-cart .ic{width:22px;height:22px}
+.cart-badge{position:absolute;top:-4px;right:-4px;background:var(--btn-green);color:#fff;
+  font-size:11.5px;font-weight:800;min-width:20px;height:20px;border-radius:999px;
+  display:none;place-items:center;padding:0 5px}
+
+/* page banner */
+.page-banner{background:linear-gradient(155deg,var(--green-500) 0%,var(--green-700) 46%,var(--green-900) 100%);
+  border-radius:0 0 44px 44px;color:#fff;text-align:center;padding:46px 24px 50px}
+.page-banner h1{font-size:clamp(30px,5vw,42px);font-weight:900;letter-spacing:.4px}
+.page-banner p{margin-top:8px;font-size:clamp(16px,2.2vw,18.5px);font-weight:600;color:#e3f1cd;max-width:640px;margin-left:auto;margin-right:auto}
+
+/* sections */
+.section{padding:56px 0 8px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
+.section-title h2{font-size:clamp(23px,3.4vw,29px);font-weight:900;color:var(--ink)}
+
+/* planner layout */
+.planner-layout{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+
+/* form card */
+.planner-form{background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius-card);padding:26px 24px;box-shadow:var(--shadow-card);
+  position:sticky;top:96px}
+.planner-form h3{font-size:21px;font-weight:900}
+.planner-form .form-sub{margin-top:4px;font-size:14.5px;font-weight:600;color:var(--muted);line-height:1.5}
+.field{margin-top:22px}
+.field-label{display:block;font-size:14.5px;font-weight:800;color:var(--ink);margin-bottom:8px;letter-spacing:.2px}
+.field-label .hint{font-weight:600;color:var(--muted);font-size:13px;margin-left:6px}
+.input{display:flex;align-items:center;gap:10px;background:var(--input-bg);
+  border-radius:18px;height:58px;padding:0 16px;border:2px solid transparent;transition:border .15s}
+.input:focus-within{border-color:var(--accent);background:#fff}
+.input .ic{width:22px;height:22px;color:#8f9682;flex:none}
+.input .cur{font-weight:800;color:var(--green-900);font-size:17px;flex:none}
+.input input{flex:1;min-width:0;border:0;background:transparent;outline:none;
+  font-size:18px;font-weight:700;color:#3a422c}
+.input input::placeholder{color:var(--placeholder);font-weight:600}
+.budget-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{background:var(--tile);color:var(--accent);font-size:13.5px;font-weight:800;
+  padding:7px 14px;border-radius:999px;transition:background .15s,color .15s}
+.chip:hover{background:var(--accent);color:#fff}
+.select-wrap{position:relative}
+.select-wrap .ic.chev{position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;color:#8f9682;pointer-events:none}
+.select{width:100%;height:58px;background:var(--input-bg);border:2px solid transparent;
+  border-radius:18px;padding:0 44px 0 16px;font-size:16.5px;font-weight:700;color:#3a422c;
+  outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;transition:border .15s}
+.select:focus{border-color:var(--accent);background:#fff}
+.servings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.servings button{height:48px;border-radius:14px;background:var(--input-bg);
+  font-weight:800;font-size:14.5px;color:#5c6449;transition:.15s;border:2px solid transparent}
+.servings button:hover{background:var(--tile)}
+.servings button.active{background:var(--btn-green);color:#fff;border-color:var(--btn-green);box-shadow:0 6px 14px rgba(47,132,23,.24)}
+.form-error{margin-top:14px;background:var(--red-bg);color:var(--red);font-size:14px;font-weight:700;
+  padding:10px 14px;border-radius:14px;text-align:center;line-height:1.4}
+.btn-generate{margin-top:22px;width:100%;height:58px;border-radius:999px;background:var(--btn-green);
+  color:#fff;font-size:18px;font-weight:800;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-btn)}
+.btn-generate .ic{width:21px;height:21px;stroke-width:2.2}
+
+/* result column */
+.result-empty{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-card);
+  padding:56px 24px;text-align:center;box-shadow:var(--shadow-card)}
+.result-empty-tile{width:120px;height:120px;border-radius:32px;
+  background:linear-gradient(155deg,var(--green-500),var(--green-900));
+  display:grid;place-items:center;margin:0 auto;box-shadow:0 14px 30px rgba(29,98,18,.24)}
+.result-empty h3{margin-top:18px;font-size:22px;font-weight:900}
+.result-empty p{margin-top:8px;font-size:15.5px;font-weight:600;color:var(--muted);line-height:1.55;max-width:440px;margin-left:auto;margin-right:auto}
+.result-empty-steps{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}
+.mini-step{background:var(--tile);border-radius:18px;padding:14px 14px}
+.mini-step .n{width:30px;height:30px;border-radius:10px;background:#fff;color:var(--accent);
+  display:grid;place-items:center;font-size:14px;font-weight:900;margin-bottom:8px}
+.mini-step .t{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35}
+.mini-step .d{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.35}
+
+/* result (after generate) */
+.result{display:flex;flex-direction:column;gap:16px}
+.result-header{background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius-card);padding:24px 26px;box-shadow:var(--shadow-card)}
+.dish-line{display:flex;align-items:center;gap:16px}
+.dish-emoji{width:64px;height:64px;flex:none;border-radius:20px;background:var(--tile);
+  display:grid;place-items:center;font-size:34px}
+.dish-name{font-size:24px;font-weight:900;color:var(--ink);line-height:1.2}
+.dish-tag{display:inline-block;background:var(--tile);color:var(--accent);font-size:12.5px;
+  font-weight:800;padding:4px 10px;border-radius:999px;margin-top:4px}
+.dish-desc{margin-top:8px;font-size:15px;font-weight:600;color:var(--muted);line-height:1.5}
+.dish-servings{margin-top:12px;font-size:14px;font-weight:800;color:var(--green-900);
+  display:inline-flex;align-items:center;gap:8px;background:var(--tile);padding:6px 14px;border-radius:999px}
+.dish-servings .ic{width:16px;height:16px}
+
+/* ingredient list */
+.ing-list{display:flex;flex-direction:column;gap:10px;background:var(--card);
+  border:1px solid var(--card-border);border-radius:var(--radius-card);padding:18px;box-shadow:var(--shadow-card)}
+.ing-list-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 4px}
+.ing-list-head h3{font-size:18px;font-weight:900}
+.ing-list-head .count{font-size:13.5px;font-weight:700;color:var(--muted)}
+.ing-row{display:flex;align-items:center;gap:14px;background:var(--cream);
+  border:1px solid var(--card-border);border-radius:18px;padding:10px 12px}
+.ing-thumb{width:56px;height:56px;flex:none;border-radius:14px;object-fit:cover;background:var(--tile)}
+.ing-info{flex:1;min-width:0}
+.ing-name{font-size:16px;font-weight:800;line-height:1.25}
+.ing-farm{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.ing-need{font-size:12.5px;font-weight:700;color:#6b7358;margin-top:3px}
+.ing-need b{color:var(--accent);font-weight:800}
+.ing-buy{flex:none;text-align:right;min-width:90px}
+.ing-buy .qty{font-size:14px;font-weight:800;color:var(--ink)}
+.ing-buy .price{font-size:16px;font-weight:900;color:var(--green-900);margin-top:2px}
+
+/* budget summary */
+.budget-card{background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius-card);padding:24px 26px;box-shadow:var(--shadow-card)}
+.budget-card h3{font-size:18px;font-weight:900}
+.b-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;
+  font-size:15.5px;font-weight:700;color:#6b7358}
+.b-row .v{font-weight:800;color:var(--ink)}
+.b-row.total{border-top:1.5px solid #e7eadd;padding-top:14px;margin-top:16px;
+  font-size:19px;font-weight:900;color:var(--green-900)}
+.b-row.total .v{color:var(--green-900);font-size:21px}
+.b-status{margin-top:18px;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.b-status .icon{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center}
+.b-status .icon .ic{width:24px;height:24px;stroke-width:2.4}
+.b-status.ok{background:#eaf6e0}
+.b-status.ok .icon{background:var(--btn-green);color:#fff}
+.b-status.over{background:var(--red-bg)}
+.b-status.over .icon{background:var(--red);color:#fff}
+.b-status .text{flex:1;min-width:0}
+.b-status .text .t{font-size:16px;font-weight:900;line-height:1.2}
+.b-status.ok .text .t{color:var(--green-900)}
+.b-status.over .text .t{color:var(--red)}
+.b-status .text .s{font-size:13.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.b-meter{margin-top:14px;height:14px;background:var(--input-bg);border-radius:999px;overflow:hidden;position:relative}
+.b-meter .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green-500),var(--green-700));transition:width .3s}
+.b-meter .fill.over{background:linear-gradient(90deg,#e0822d,var(--red))}
+.b-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.btn-add-all{flex:1;min-width:200px;height:54px;border-radius:999px;background:var(--btn-green);
+  color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:var(--shadow-btn)}
+.btn-add-all .ic{width:20px;height:20px;stroke-width:2.2}
+.btn-add-all:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn-again{height:54px;padding:0 22px;border-radius:999px;background:var(--tile);
+  color:var(--accent);font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.btn-again .ic{width:18px;height:18px}
+
+/* footer */
+.footer{background:var(--footer);color:#dcebcd;margin-top:56px}
+.footer-inner{display:flex;align-items:center;gap:16px;padding:30px 0;flex-wrap:wrap}
+.footer .brand-name{color:#fff}
+.footer-links{display:flex;gap:6px;flex-wrap:wrap;margin:0 auto}
+.footer-links a{color:#bfd6a4;font-weight:700;font-size:14.5px;padding:6px 12px;border-radius:999px}
+.footer-links a:hover{background:rgba(255,255,255,.1);color:#fff}
+.footer-copy{width:100%;border-top:1px solid rgba(255,255,255,.15);padding-top:16px;margin-top:6px;
+  font-size:13.5px;font-weight:600;color:#9dbb7d;text-align:center}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(31,43,17,.45);display:none;place-items:center;z-index:90;padding:20px}
+.modal-overlay.show{display:grid}
+.modal{position:relative;background:var(--card);border-radius:28px;max-width:460px;width:100%;
+  padding:30px 26px;box-shadow:0 24px 60px rgba(31,43,17,.25)}
+.modal h3{font-size:22px;font-weight:900;padding-right:30px}
+.modal p{margin-top:10px;font-size:15px;font-weight:600;color:#6b7358;line-height:1.55}
+.modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;
+  background:var(--tile);color:#8f9682;display:grid;place-items:center}
+.modal-close .ic{width:16px;height:16px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#1f2b11;color:#fff;font-size:14.5px;font-weight:700;
+  padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:80;white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* responsive */
+@media (max-width:920px){
+  .planner-layout{grid-template-columns:1fr}
+  .planner-form{position:static}
+}
+@media (max-width:640px){
+  .nav-links{order:3;width:100%;justify-content:center;margin:2px 0 0}
+  .btn-login{margin-left:auto}
+  .page-banner{border-radius:0 0 34px 34px;padding:38px 20px 42px}
+  section{scroll-margin-top:120px}
+  .result-empty-steps{grid-template-columns:1fr}
+  .ing-row{flex-wrap:wrap}
+  .ing-buy{margin-left:auto}
+}
+</style>
+</head>
+<body><nav class="navbar"><div class="wrap navbar-inner">
+  <a class="brand" href="index.html"><span class="brand-tile"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true">
+<circle cx="57" cy="17" r="7" fill="#f5a623"/>
+<path d="M30 44 C30 30 40 22 52 20" stroke="#ffffff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M33 33 C24 31 20 24 21 17 C29 17 35 23 33 33 Z" fill="#ffffff"/>
+<path d="M42 27 C43 19 49 14 57 14 C57 22 51 28 42 27 Z" fill="#dcefc0"/>
+<rect x="14" y="42" width="52" height="9" rx="4.5" fill="#ffffff"/>
+<path d="M18 51 L23 66 C24 69 27 71 30 71 L50 71 C53 71 56 69 57 66 L62 51 Z" fill="#ffffff"/>
+<rect x="30" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="38" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="46" y="55" width="4" height="9" rx="2" fill="#3f7d16"/></svg></span><span class="brand-name">GleanGrid</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="vegetables.html">Vegetables</a>
+    <a href="fruits.html">Fruits</a>
+    <a href="gleans.html">Gleans</a>
+    <a href="meal-planner.html" class="active">Meal Planner</a>
+    <a href="farmer-dashboard.html">My Listings</a>
+    <a href="index.html#how">How it works</a>
+  </div>
+  <a class="btn-cart" href="cart.html" aria-label="Cart"><svg class="ic" viewBox="0 0 24 24"><path d="M5 10h14l-1.6 8.2A2 2 0 0 1 15.4 20H8.6a2 2 0 0 1-2-1.8L5 10z"/><path d="M4 10h16"/><path d="M9 14v2"/><path d="M12 14v2"/><path d="M15 14v2"/><path d="M12 10c0-3 2-5.5 5-6-.3 3-2 5.4-5 6z"/></svg><span class="cart-badge" id="cartCount">0</span></a>
+  <a class="btn-login" id="navLogin" href="login.html"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V8a4 4 0 0 1 8 0"/></svg>Log in</a>
+</div></nav>
+
+<header class="page-banner">
+  <h1>Meal Planner</h1>
+  <p>Enter your budget, pick your dish — we'll build a complete shopping list for you: which vegetables or fruits, what quantity, what price, and whether it fits your budget.</p>
+</header>
+
+<section class="section" style="padding-top:44px"><div class="wrap">
+  <div class="planner-layout">
+
+    <!-- LEFT: form -->
+    <div class="planner-form">
+      <h3>Build your plan</h3>
+      <p class="form-sub">Tell us three things — budget, dish and servings. We'll handle the rest.</p>
+
+      <div class="field">
+        <label class="field-label" for="budgetInput">Your budget <span class="hint">(in Rs)</span></label>
+        <div class="input">
+          <span class="cur">Rs</span>
+          <input id="budgetInput" type="number" inputmode="numeric" min="0" step="50" placeholder="0" autocomplete="off">
+        </div>
+        <div class="budget-chips">
+          <button type="button" class="chip" data-budget="500">Rs 500</button>
+          <button type="button" class="chip" data-budget="1000">Rs 1,000</button>
+          <button type="button" class="chip" data-budget="2000">Rs 2,000</button>
+          <button type="button" class="chip" data-budget="3000">Rs 3,000</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="dishSelect">Pick your dish</label>
+        <div class="select-wrap">
+          <select id="dishSelect" class="select">
+            <option value="" disabled selected>— Select a dish —</option>
+          </select>
+          <svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Servings (number of people)</label>
+        <div class="servings" id="servings">
+          <button type="button" data-mult="1" class="active">1×</button>
+          <button type="button" data-mult="2">2×</button>
+          <button type="button" data-mult="4">4×</button>
+          <button type="button" data-mult="6">Family 6×</button>
+        </div>
+      </div>
+
+      <div class="form-error" id="formError" hidden></div>
+
+      <button class="btn-generate" id="generateBtn">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/><path d="M17 14l4 3-4 3z"/></svg>
+        Build shopping list
+      </button>
+    </div>
+
+    <!-- RIGHT: result -->
+    <div id="resultCol">
+      <div class="result-empty" id="resultEmpty">
+        <div class="result-empty-tile"><svg width="58" height="58" viewBox="0 0 80 80" aria-hidden="true">
+<circle cx="57" cy="17" r="7" fill="#f5a623"/>
+<path d="M30 44 C30 30 40 22 52 20" stroke="#ffffff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M33 33 C24 31 20 24 21 17 C29 17 35 23 33 33 Z" fill="#ffffff"/>
+<path d="M42 27 C43 19 49 14 57 14 C57 22 51 28 42 27 Z" fill="#dcefc0"/>
+<rect x="14" y="42" width="52" height="9" rx="4.5" fill="#ffffff"/>
+<path d="M18 51 L23 66 C24 69 27 71 30 71 L50 71 C53 71 56 69 57 66 L62 51 Z" fill="#ffffff"/>
+<rect x="30" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="38" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="46" y="55" width="4" height="9" rx="2" fill="#3f7d16"/></svg></div>
+        <h3>No list yet</h3>
+        <p>Select your budget, dish and servings, then press "Build shopping list". You'll see each ingredient's quantity, price and total cost here.</p>
+        <div class="result-empty-steps">
+          <div class="mini-step"><div class="n">1</div><div class="t">Enter budget</div><div class="d">Or pick a quick chip (Rs 500 / 1k / 2k)</div></div>
+          <div class="mini-step"><div class="n">2</div><div class="t">Pick a dish</div><div class="d">10 dishes available — curry, soup, salad, fruit bowl</div></div>
+          <div class="mini-step"><div class="n">3</div><div class="t">Set servings</div><div class="d">Scales from 1× up to family 6×</div></div>
+        </div>
+      </div>
+      <div class="result" id="resultBox" hidden></div>
+    </div>
+
+  </div>
+</div></section>
+
+<footer class="footer"><div class="wrap footer-inner">
+  <a class="brand" href="index.html"><span class="brand-tile"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true">
+<circle cx="57" cy="17" r="7" fill="#f5a623"/>
+<path d="M30 44 C30 30 40 22 52 20" stroke="#ffffff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M33 33 C24 31 20 24 21 17 C29 17 35 23 33 33 Z" fill="#ffffff"/>
+<path d="M42 27 C43 19 49 14 57 14 C57 22 51 28 42 27 Z" fill="#dcefc0"/>
+<rect x="14" y="42" width="52" height="9" rx="4.5" fill="#ffffff"/>
+<path d="M18 51 L23 66 C24 69 27 71 30 71 L50 71 C53 71 56 69 57 66 L62 51 Z" fill="#ffffff"/>
+<rect x="30" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="38" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="46" y="55" width="4" height="9" rx="2" fill="#3f7d16"/></svg></span><span class="brand-name">GleanGrid</span></a>
+  <div class="footer-links">
+    <a href="vegetables.html">Vegetables</a>
+    <a href="fruits.html">Fruits</a>
+    <a href="gleans.html">Gleans</a>
+    <a href="meal-planner.html">Meal Planner</a>
+    <a href="farmer-dashboard.html">My Listings</a>
+    <a href="#" data-modal="privacy">Privacy</a>
+    <a href="#" data-modal="contact">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 GleanGrid — fresh from the fields, shared with everyone</div>
+</div></footer>
+
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    <div id="modalPrivacy" data-panel hidden>
+      <h3>Privacy policy</h3>
+      <p>GleanGrid is a static demo, so nothing you do here leaves your browser. In a production build this page would explain what data we store — your name, email and pickup history — how it is used to coordinate gleans between farms and customers, and that it is never sold or shared with third parties.</p>
+      <p>Right now your cart and meal plans are saved only in your own device's local storage.</p>
+    </div>
+    <div id="modalContact" data-panel hidden>
+      <h3>Contact us</h3>
+      <p>GleanGrid demo — write to the coordination team at <b>hello@gleangrid.example</b> or call <b>0300-0000000</b> (placeholder details for this demo).</p>
+      <p>Partner farms: Green Valley Farm, Riverside Beds, Orchard Lane and Sun Grove. In a production build each farm would have its own contact page here.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Catalog (mirrors vegetables.html + fruits.html prices) ===== */
+const CATALOG = {
+  v1:{name:"Tomatoes",     farm:"Green Valley Farm", farmer:"Farmer Ali",      price:120, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bedf3788be6e.jpg"},
+  v2:{name:"Potatoes",     farm:"Riverside Beds",    farmer:"Farmer Riaz",     price:80,  unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/87dd23adca07.jpg"},
+  v3:{name:"Onions",       farm:"Sun Grove",         farmer:"Farmer Mehmood",  price:90,  unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e6f74f384749.jpeg"},
+  v4:{name:"Carrots",      farm:"Orchard Lane",      farmer:"Farmer Sajid",    price:100, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4821fa892885.jpeg"},
+  v5:{name:"Spinach",      farm:"Riverside Beds",    farmer:"Farmer Riaz",     price:60,  unit:"bunch",  img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0c02ecd18282.jpg"},
+  v6:{name:"Cabbage",      farm:"Green Valley Farm", farmer:"Farmer Ali",      price:70,  unit:"piece",  img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/af409697e0d0.jpg"},
+  f1:{name:"Apples",       farm:"Orchard Lane",      farmer:"Farmer Sajid",    price:250, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/db5d5f95e8c2.jpg"},
+  f2:{name:"Oranges",      farm:"Sun Grove",         farmer:"Farmer Mehmood",  price:180, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2f4cb5f0ccbf.jpg"},
+  f3:{name:"Bananas",      farm:"Sun Grove",         farmer:"Farmer Mehmood",  price:150, unit:"dozen",  img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0cabee6e4533.jpeg"},
+  f4:{name:"Mangoes",      farm:"Green Valley Farm", farmer:"Farmer Ali",      price:300, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a769454a4f9f.jpeg"},
+  f5:{name:"Grapes",       farm:"Riverside Beds",    farmer:"Farmer Riaz",     price:350, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f2ea54e7007d.jpg"},
+  f6:{name:"Pomegranates", farm:"Orchard Lane",      farmer:"Farmer Tariq",    price:400, unit:"kg",     img:"https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c516c86369fd.jpg"}
+};
+
+/* ===== Dishes (need = quantity per 1 serving in catalog unit) ===== */
+const DISHES = {
+  aloo_gobi:{name:"Aloo Gobi",          emoji:"🥘", tag:"Vegetable curry",
+    desc:"Classic potato & cabbage curry, simmered with tomatoes and onions.",
+    items:[{id:"v2",need:0.5},{id:"v6",need:1},{id:"v3",need:0.3},{id:"v1",need:0.3}]},
+  sabzi:{name:"Mixed Sabzi",            emoji:"🍲", tag:"Vegetable curry",
+    desc:"Hearty mixed vegetable curry with potatoes, carrots, cabbage and spinach.",
+    items:[{id:"v2",need:0.3},{id:"v4",need:0.3},{id:"v6",need:1},{id:"v3",need:0.2},{id:"v1",need:0.3},{id:"v5",need:1}]},
+  saag:{name:"Saag",                    emoji:"🥬", tag:"Leafy curry",
+    desc:"Slow-cooked spinach curry with a tadka of onions and tomatoes.",
+    items:[{id:"v5",need:2},{id:"v3",need:0.2},{id:"v1",need:0.2}]},
+  tomato_soup:{name:"Tomato Soup",      emoji:"🍅", tag:"Soup",
+    desc:"Fresh tangy tomato soup with carrots and onions.",
+    items:[{id:"v1",need:0.7},{id:"v3",need:0.2},{id:"v4",need:0.2}]},
+  coleslaw:{name:"Coleslaw",            emoji:"🥗", tag:"Salad",
+    desc:"Crunchy cabbage & carrot salad, lightly dressed.",
+    items:[{id:"v6",need:1},{id:"v4",need:0.3}]},
+  gajar_halwa:{name:"Gajar Halwa",      emoji:"🍮", tag:"Dessert",
+    desc:"Slow-cooked carrot pudding — a winter favourite.",
+    items:[{id:"v4",need:1}]},
+  fruit_salad:{name:"Fruit Salad",      emoji:"🥗", tag:"Fruit bowl",
+    desc:"Seasonal fruit bowl — apples, oranges, bananas, mangoes, grapes and pomegranate.",
+    items:[{id:"f1",need:0.3},{id:"f2",need:0.3},{id:"f3",need:1},{id:"f4",need:0.3},{id:"f5",need:0.2},{id:"f6",need:0.2}]},
+  mango_lassi:{name:"Mango Lassi",      emoji:"🥭", tag:"Drink",
+    desc:"Creamy mango yogurt drink — sweet and cooling.",
+    items:[{id:"f4",need:0.5}]},
+  fruit_bowl:{name:"Mixed Fruit Bowl",  emoji:"🍇", tag:"Fruit bowl",
+    desc:"Quick apple, banana and grape bowl — perfect for breakfast.",
+    items:[{id:"f1",need:0.2},{id:"f3",need:1},{id:"f5",need:0.2}]},
+  citrus_punch:{name:"Citrus Punch",    emoji:"🍊", tag:"Drink",
+    desc:"Refreshing orange & pomegranate punch.",
+    items:[{id:"f2",need:0.5},{id:"f6",need:0.3}]}
+};
+
+/* ===== shared helpers (same convention as other pages) ===== */
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+function getCart(){
+  try { return JSON.parse(localStorage.getItem("gg_cart")) || {}; } catch(e){ return {}; }
+}
+function cartCount(){ const c = getCart(); return Object.values(c).reduce((s,i)=>s+i.qty,0); }
+function updateCartBadge(){
+  const el = document.getElementById("cartCount");
+  if (!el) return;
+  const n = cartCount();
+  el.textContent = n;
+  el.style.display = n ? "grid" : "none";
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ===== meal-planner logic ===== */
+let currentMult = 1;
+let currentList = [];   // [{id, need, buyQty, lineCost, cat}]
+
+function fmtQty(q){
+  // pretty quantity for display: 1 -> 1, 0.5 -> 0.5, 0.3 -> 0.3
+  if (q % 1 === 0) return String(q);
+  return String(parseFloat(q.toFixed(2)));
+}
+function unitLabel(unit, qty){
+  if (unit === "kg")     return fmtQty(qty) + " kg";
+  if (unit === "piece")  return (qty >= 2 ? Math.round(qty) + " pieces" : "1 piece");
+  if (unit === "bunch")  return (qty >= 2 ? Math.round(qty) + " bunches" : "1 bunch");
+  if (unit === "dozen")  return (qty >= 2 ? Math.round(qty) + " dozens" : "1 dozen");
+  return fmtQty(qty) + " " + unit;
+}
+function fmtRs(n){ return "Rs " + Math.round(n).toLocaleString("en-IN"); }
+
+function populateDishes(){
+  const sel = document.getElementById("dishSelect");
+  for (const [key, d] of Object.entries(DISHES)){
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = d.emoji + "  " + d.name + "  —  " + d.tag;
+    sel.appendChild(opt);
+  }
+}
+
+function showError(msg){
+  const el = document.getElementById("formError");
+  if (!el) return;
+  if (!msg){ el.hidden = true; el.textContent = ""; return; }
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+function generate(){
+  showError("");
+  const budgetRaw = document.getElementById("budgetInput").value;
+  const dishKey = document.getElementById("dishSelect").value;
+  const budget = parseFloat(budgetRaw);
+
+  if (!budgetRaw || isNaN(budget) || budget <= 0){
+    showError("Please enter your budget first (Rs 50 or more).");
+    return;
+  }
+  if (!dishKey){
+    showError("Please select a dish.");
+    return;
+  }
+
+  const dish = DISHES[dishKey];
+  const mult = currentMult;
+
+  // build ingredient list
+  const list = dish.items.map(ing => {
+    const cat = CATALOG[ing.id];
+    if (!cat) return null;
+    const need = ing.need * mult;            // fractional quantity needed
+    const buyQty = Math.max(1, Math.ceil(need - 1e-9));  // whole sellable units to buy
+    const lineCost = buyQty * cat.price;
+    return { id: ing.id, need, buyQty, lineCost, cat };
+  }).filter(Boolean);
+
+  currentList = list;
+  const total = list.reduce((s, x) => s + x.lineCost, 0);
+  renderResult(dish, mult, list, total, budget);
+}
+
+function renderResult(dish, mult, list, total, budget){
+  document.getElementById("resultEmpty").hidden = true;
+  const box = document.getElementById("resultBox");
+  box.hidden = false;
+
+  const over = total > budget;
+  const diff = Math.abs(total - budget);
+  const servingsLabel = mult === 1 ? "1 serving" : (mult + " servings");
+
+  // ingredient rows
+  const rows = list.map(x => `
+    <div class="ing-row">
+      <img class="ing-thumb" src="${x.cat.img}" alt="${esc(x.cat.name)}" loading="lazy">
+      <div class="ing-info">
+        <div class="ing-name">${esc(x.cat.name)}</div>
+        <div class="ing-farm">${esc(x.cat.farmer)} · ${esc(x.cat.farm)}</div>
+        <div class="ing-need">Need: <b>${unitLabel(x.cat.unit, x.need)}</b> · Sells at: ${fmtRs(x.cat.price)} / ${esc(x.cat.unit)}</div>
+      </div>
+      <div class="ing-buy">
+        <div class="qty">Buy: ${unitLabel(x.cat.unit, x.buyQty)}</div>
+        <div class="price">${fmtRs(x.lineCost)}</div>
+      </div>
+    </div>`).join("");
+
+  // status block
+  const fillPct = Math.min(100, Math.round((total / budget) * 100));
+  const statusHTML = over ? `
+    <div class="b-status over">
+      <div class="icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <div class="text">
+        <div class="t">Over your budget by ${fmtRs(diff)}</div>
+        <div class="s">Either increase your budget, or try a smaller dish or fewer servings.</div>
+      </div>
+    </div>` : `
+    <div class="b-status ok">
+      <div class="icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L20 7"/></svg></div>
+      <div class="text">
+        <div class="t">Fits your budget! You save ${fmtRs(diff)}</div>
+        <div class="s">Add all items to your cart, or edit the list and try again.</div>
+      </div>
+    </div>`;
+
+  box.innerHTML = `
+    <div class="result-header">
+      <div class="dish-line">
+        <div class="dish-emoji">${dish.emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div class="dish-name">${esc(dish.name)}</div>
+          <span class="dish-tag">${esc(dish.tag)}</span>
+        </div>
+      </div>
+      <div class="dish-desc">${esc(dish.desc)}</div>
+      <div class="dish-servings">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        ${servingsLabel} · ${list.length} ingredients
+      </div>
+    </div>
+
+    <div class="ing-list">
+      <div class="ing-list-head">
+        <h3>Shopping list</h3>
+        <span class="count">${list.length} items · all fresh from the farm</span>
+      </div>
+      ${rows}
+    </div>
+
+    <div class="budget-card">
+      <h3>Budget summary</h3>
+      <div class="b-row"><span>Total cost (${list.length} items)</span><span class="v">${fmtRs(total)}</span></div>
+      <div class="b-row"><span>Your budget</span><span class="v">${fmtRs(budget)}</span></div>
+      <div class="b-row ${over ? "" : ""}" style="color:${over ? "var(--red)" : "var(--green-900)"};font-weight:900">
+        <span>${over ? "Over budget by" : "You save"}</span>
+        <span class="v" style="color:${over ? "var(--red)" : "var(--green-900)"}">${fmtRs(diff)}</span>
+      </div>
+      <div class="b-row total"><span>Net total</span><span class="v">${fmtRs(total)}</span></div>
+
+      <div class="b-meter"><div class="fill ${over ? "over" : ""}" style="width:${fillPct}%"></div></div>
+
+      ${statusHTML}
+
+      <div class="b-actions">
+        <button class="btn-add-all" id="addAllBtn">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg>
+          Add all items to cart
+        </button>
+        <button class="btn-again" id="againBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></svg>
+          Start over
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("addAllBtn").addEventListener("click", addAllToCart);
+  document.getElementById("againBtn").addEventListener("click", () => {
+    box.hidden = true;
+    document.getElementById("resultEmpty").hidden = false;
+    currentList = [];
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+function addAllToCart(){
+  if (!currentList.length) return;
+  const c = getCart();
+  let addedUnits = 0;
+  for (const x of currentList){
+    const cat = x.cat;
+    if (!c[x.id]) c[x.id] = { name: cat.name, farm: cat.farm, farmer: cat.farmer, price: cat.price, unit: cat.unit, img: cat.img, qty: 0 };
+    c[x.id].qty += x.buyQty;
+    addedUnits += x.buyQty;
+  }
+  localStorage.setItem("gg_cart", JSON.stringify(c));
+  updateCartBadge();
+  showToast(currentList.length + " items (" + addedUnits + " units) added to cart");
+}
+
+/* ===== wire up ===== */
+populateDishes();
+
+// budget chips
+document.querySelectorAll(".budget-chips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.getElementById("budgetInput").value = ch.getAttribute("data-budget");
+    showError("");
+  });
+});
+
+// servings
+document.querySelectorAll("#servings button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#servings button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    currentMult = parseInt(b.getAttribute("data-mult"), 10);
+  });
+});
+
+// generate
+document.getElementById("generateBtn").addEventListener("click", generate);
+document.getElementById("budgetInput").addEventListener("input", () => showError(""));
+document.getElementById("dishSelect").addEventListener("change", () => showError(""));
+
+updateCartBadge();
+
+/* modal (Privacy / Contact) */
+const modalOverlay = document.getElementById("modalOverlay");
+function openModal(which){
+  if (!modalOverlay) return;
+  const targetId = "modal" + which.charAt(0).toUpperCase() + which.slice(1);
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = (p.id !== targetId));
+  modalOverlay.classList.add("show");
+}
+function closeModal(){ if (modalOverlay) modalOverlay.classList.remove("show"); }
+document.querySelectorAll("[data-modal]").forEach(el =>
+  el.addEventListener("click", e => { e.preventDefault(); openModal(el.getAttribute("data-modal")); }));
+const modalCloseBtn = document.getElementById("modalClose");
+if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
+if (modalOverlay) modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* demo session + profile dropdown menu */
+(function(){
+  if(!document.getElementById('pmStyle')){
+    var st=document.createElement('style');st.id='pmStyle';
+    st.textContent=".btn-login.has-menu{cursor:pointer;position:relative}.btn-login.has-menu .chev{transition:transform .2s}.btn-login.has-menu.open .chev{transform:rotate(180deg)}.profile-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid #e7f0da;border-radius:20px;box-shadow:0 16px 40px rgba(31,43,17,.18);min-width:250px;padding:8px;z-index:60;display:none}.profile-menu.open{display:block}.pm-header{padding:12px 14px 10px;border-bottom:1px solid #e7eadd;margin-bottom:6px}.pm-name{font-size:16px;font-weight:900;color:#17310e}.pm-email{font-size:13px;font-weight:600;color:#7e8a6e;margin-top:2px;word-break:break-all}.pm-role{display:inline-block;background:#e8f3da;color:#2f8417;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-top:6px;text-transform:uppercase;letter-spacing:.05em}.profile-menu a{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font-size:14.5px;font-weight:700;color:#17310e;text-decoration:none}.profile-menu a:hover{background:#e8f3da}.profile-menu a svg{color:#2f8417;flex:none}.pm-logout{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font-size:14.5px;font-weight:700;color:#b3261e;background:none;border:0;cursor:pointer;text-align:left;font-family:inherit}.pm-logout:hover{background:#fdeaea}.pm-logout svg{color:#b3261e;flex:none}";
+    document.head.appendChild(st);
+  }
+  var el=document.getElementById("navLogin");if(!el)return;
+  var s=null;try{s=JSON.parse(localStorage.getItem("gg_session"));}catch(e){s=null;}
+  if(!s||!s.name)return;
+  var USER_IC='<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
+  var CHEV_IC='<svg class="ic chev" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg>';
+  el.removeAttribute("href");
+  el.innerHTML=USER_IC+"<span>Hi, "+s.name.split(" ")[0]+"</span>"+CHEV_IC;
+  el.classList.add("has-menu");
+  var isFarmer=s.role==="Farmer";
+  var menu=document.createElement("div");menu.className="profile-menu";
+  var roleLink=isFarmer
+    ?'<a href="farmer-dashboard.html"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg> My Listings</a>'
+    :'<a href="cart.html"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 10h14l-1.6 8.2A2 2 0 0 1 15.4 20H8.6a2 2 0 0 1-2-1.8L5 10z"/><path d="M4 10h16"/><path d="M9 14v2"/><path d="M12 14v2"/><path d="M15 14v2"/></svg> My Cart</a>';
+  var mealLink=isFarmer?'':'<a href="meal-planner.html"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/><path d="M17 14l4 3-4 3z"/></svg> Meal Planner</a>';
+  menu.innerHTML='<div class="pm-header"><div class="pm-name">'+s.name+'</div><div class="pm-email">'+s.email+'</div><span class="pm-role">'+s.role+'</span></div>'+roleLink+mealLink+'<button class="pm-logout" id="pmLogout"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Log out</button>';
+  el.appendChild(menu);
+  el.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();menu.classList.toggle("open");el.classList.toggle("open");});
+  document.addEventListener("click",function(e){if(!el.contains(e.target)){menu.classList.remove("open");el.classList.remove("open");}});
+  menu.querySelector("#pmLogout").addEventListener("click",function(e){e.stopPropagation();localStorage.removeItem("gg_session");if(typeof showToast==="function")showToast("Logged out — see you soon!");setTimeout(function(){location.reload();},600);});
+  if(isFarmer){document.querySelectorAll('.nav-links a[href="meal-planner.html"]').forEach(function(a){a.style.display='none';});
+  }
+})();
+</script>
+</body></html>

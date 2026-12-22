@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fruits — Glean Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>:root{
+  --green-900:#1d6212; --green-700:#2f8417; --green-500:#48a52d;
+  --btn-green:#2f8417; --accent:#2f8417; --cream:#f1f7ea;
+  --card:#ffffff; --card-border:#e7f0da; --tile:#e8f3da;
+  --ink:#17310e; --muted:#7e8a6e; --input-bg:#eef4e4; --placeholder:#9dab8d;
+  --footer:#1c4d0c;
+  --shadow-card:0 10px 26px rgba(29,98,18,.08);
+  --shadow-btn:0 14px 26px rgba(47,132,23,.30);
+  --radius-card:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--cream);color:var(--ink);line-height:1.5}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+input{font-family:inherit}
+a{color:var(--accent);text-decoration:none}
+svg{display:block}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{scroll-margin-top:92px}
+
+/* navbar */
+.navbar{position:sticky;top:0;z-index:40;background:rgba(241,247,234,.88);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e0ecd0}
+.navbar-inner{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-tile{width:42px;height:42px;border-radius:14px;flex:none;
+  background:linear-gradient(155deg,var(--green-500),var(--green-900));display:grid;place-items:center}
+.brand-name{font-size:21px;font-weight:900;color:var(--green-900);letter-spacing:.3px}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 auto}
+.nav-links a{color:#5c6449;font-weight:800;font-size:15.5px;padding:8px 14px;border-radius:999px}
+.nav-links a:hover{background:var(--tile);color:var(--accent)}
+.nav-links a.active{background:var(--tile);color:var(--accent)}
+.btn-login{background:var(--btn-green);color:#fff;font-weight:800;font-size:15.5px;
+  padding:11px 22px;border-radius:999px;box-shadow:var(--shadow-btn);
+  display:inline-flex;align-items:center;gap:8px}
+.btn-login .ic{width:18px;height:18px;stroke-width:2.2}
+.btn-cart{position:relative;width:46px;height:46px;border-radius:50%;
+  background:var(--tile);display:grid;place-items:center;color:var(--accent);flex:none}
+.btn-cart .ic{width:22px;height:22px}
+.cart-badge{position:absolute;top:-4px;right:-4px;background:var(--btn-green);color:#fff;
+  font-size:11.5px;font-weight:800;min-width:20px;height:20px;border-radius:999px;
+  display:none;place-items:center;padding:0 5px}
+
+/* hero (home) */
+.hero-panel{background:linear-gradient(155deg,var(--green-500) 0%,var(--green-700) 46%,var(--green-900) 100%);
+  border-radius:0 0 44px 44px;color:#fff;text-align:center;padding:64px 24px 132px}
+.logo-tile{width:112px;height:112px;margin:0 auto;border-radius:32px;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.42);display:grid;place-items:center}
+.hero-panel h1{margin-top:26px;font-size:clamp(42px,7vw,60px);font-weight:900;letter-spacing:.5px}
+.hero-tagline{margin-top:10px;font-size:clamp(18px,2.6vw,22px);font-weight:600;color:#e3f1cd}
+.hero-question{margin-top:34px;font-size:clamp(17px,2.2vw,19px);font-weight:800;color:#fff}
+
+/* role cards */
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  margin:-76px auto 0;position:relative;z-index:2}
+.role-card{display:flex;align-items:center;gap:16px;text-align:left;
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius-card);padding:18px 18px 18px 20px;
+  box-shadow:0 16px 34px rgba(43,87,14,.12);transition:transform .15s ease,box-shadow .15s ease}
+.role-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(43,87,14,.16)}
+.role-icon{width:64px;height:64px;flex:none;border-radius:22px;
+  background:var(--tile);display:grid;place-items:center;color:var(--accent)}
+.role-icon .ic{width:30px;height:30px}
+.role-text{flex:1;min-width:0}
+.role-name{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.role-desc{margin-top:3px;font-size:16px;line-height:1.35;color:var(--muted);font-weight:600}
+.role-chevron{color:var(--accent);flex:none}
+
+/* sections */
+.section{padding:56px 0 8px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
+.section-title h2{font-size:clamp(23px,3.4vw,29px);font-weight:900;color:var(--ink)}
+.section-title a{font-size:15px;font-weight:800;white-space:nowrap}
+.page-intro{max-width:640px;font-size:16.5px;font-weight:600;color:var(--muted);margin:-6px 0 26px;line-height:1.55}
+
+/* category banner */
+.page-banner{background:linear-gradient(155deg,var(--green-500) 0%,var(--green-700) 46%,var(--green-900) 100%);
+  border-radius:0 0 44px 44px;color:#fff;text-align:center;padding:46px 24px 50px}
+.page-banner h1{font-size:clamp(30px,5vw,42px);font-weight:900;letter-spacing:.4px}
+.page-banner p{margin-top:8px;font-size:clamp(16px,2.2vw,18.5px);font-weight:600;color:#e3f1cd}
+
+/* features & steps */
+.feature-grid,.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature-card,.step-card{background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius-card);padding:26px 24px;box-shadow:var(--shadow-card)}
+.feature-icon{width:58px;height:58px;border-radius:20px;background:var(--tile);
+  display:grid;place-items:center;color:var(--accent)}
+.feature-card h3,.step-card h3{margin-top:16px;font-size:19px;font-weight:800}
+.feature-card p,.step-card p{margin-top:6px;font-size:15.5px;font-weight:600;color:var(--muted);line-height:1.45}
+.step-num{width:46px;height:46px;border-radius:16px;background:var(--tile);
+  display:grid;place-items:center;color:var(--accent);font-size:20px;font-weight:900}
+
+/* produce cards with real photos */
+.produce-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.produce-card{background:var(--card);border:1px solid var(--card-border);
+  border-radius:26px;padding:14px;box-shadow:var(--shadow-card);
+  transition:transform .15s ease,box-shadow .15s ease}
+.produce-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(43,87,14,.13)}
+.produce-img{width:100%;height:170px;object-fit:cover;border-radius:20px;display:block;background:var(--tile)}
+.produce-tile{height:170px;border-radius:20px;background:var(--tile);
+  display:grid;place-items:center;font-size:56px}
+.produce-name{margin-top:12px;font-size:17.5px;font-weight:800}
+.produce-farmer{display:flex;align-items:center;gap:6px;margin-top:2px;
+  font-size:13.5px;font-weight:700;color:#6b7358;line-height:1.3}
+.produce-farmer .ic{width:15px;height:15px;color:var(--accent);flex:none;stroke-width:2.2}
+.price-row{display:flex;align-items:baseline;gap:4px;margin-top:10px}
+.price{font-size:19px;font-weight:900;color:var(--green-900);letter-spacing:.2px}
+.unit{font-size:13px;font-weight:700;color:var(--muted)}
+.price-row .dist{margin-left:auto}
+.btn-add{margin-top:12px;width:100%;height:46px;border-radius:999px;
+  background:var(--btn-green);color:#fff;font-weight:800;font-size:15.5px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 8px 16px rgba(62,112,21,.24);transition:transform .15s ease}
+.btn-add:hover{transform:translateY(-1px)}
+.btn-add .ic{width:18px;height:18px;stroke-width:2.2}
+.produce-meta{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.badge{background:var(--tile);color:var(--accent);font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px}
+.dist{font-size:13.5px;font-weight:700;color:var(--muted)}
+
+/* events */
+.event-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.event-card{display:flex;align-items:center;gap:14px;
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:26px;padding:18px;box-shadow:var(--shadow-card)}
+.event-icon{width:58px;height:58px;flex:none;border-radius:20px;background:var(--tile);
+  display:grid;place-items:center;color:var(--accent)}
+.event-body{flex:1;min-width:0}
+.event-title{font-size:17.5px;font-weight:800}
+.event-meta{margin-top:4px;font-size:14.5px;font-weight:600;color:var(--muted);line-height:1.4}
+.btn-join{flex:none;background:var(--btn-green);color:#fff;font-size:15px;font-weight:800;
+  padding:11px 20px;border-radius:999px;box-shadow:0 8px 16px rgba(62,112,21,.24)}
+
+/* CTA */
+.cta-panel{background:linear-gradient(155deg,var(--green-500) 0%,var(--green-700) 50%,var(--green-900) 100%);
+  border-radius:44px;color:#fff;text-align:center;padding:52px 24px;margin-top:56px}
+.cta-panel h2{font-size:clamp(26px,4vw,36px);font-weight:900}
+.cta-panel p{margin-top:8px;font-size:17.5px;font-weight:600;color:#e3f1cd}
+.cta-actions{margin-top:26px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.btn-light{background:#fff;color:var(--green-900);font-weight:800;font-size:16.5px;
+  padding:14px 28px;border-radius:999px;box-shadow:0 12px 24px rgba(0,0,0,.18)}
+.btn-outline{border:2px solid rgba(255,255,255,.65);color:#fff;font-weight:800;font-size:16.5px;
+  padding:12px 28px;border-radius:999px}
+
+/* footer */
+.footer{background:var(--footer);color:#dcebcd;margin-top:56px}
+.footer-inner{display:flex;align-items:center;gap:16px;padding:30px 0;flex-wrap:wrap}
+.footer .brand-name{color:#fff}
+.footer-links{display:flex;gap:6px;flex-wrap:wrap;margin:0 auto}
+.footer-links a{color:#bfd6a4;font-weight:700;font-size:14.5px;padding:6px 12px;border-radius:999px}
+.footer-links a:hover{background:rgba(255,255,255,.1);color:#fff}
+.footer-copy{width:100%;border-top:1px solid rgba(255,255,255,.15);padding-top:16px;margin-top:6px;
+  font-size:13.5px;font-weight:600;color:#9dbb7d;text-align:center}
+
+/* login page */
+.login-hero{padding-bottom:120px}
+.role-pill{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;
+  background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.5);
+  color:#fff;font-weight:800;font-size:16px}
+.role-pill .dot{width:7px;height:7px;border-radius:50%;background:#fff;flex:none}
+.login-card{width:100%;max-width:470px;margin:-76px auto 0;position:relative;z-index:2;
+  background:var(--card);border-radius:34px;border:1px solid var(--card-border);
+  padding:30px 24px 30px;box-shadow:0 20px 44px rgba(31,43,17,.12)}
+.login-card h2{text-align:center;font-size:30px;font-weight:900;margin-top:4px}
+.login-sub{text-align:center;margin-top:6px;font-size:16.5px;font-weight:600;color:var(--muted)}
+.field{margin-top:16px}
+.input{display:flex;align-items:center;gap:12px;background:var(--input-bg);
+  border-radius:20px;height:60px;padding:0 16px}
+.input .ic{width:22px;height:22px;color:#8f9682;flex:none}
+.input input{flex:1;min-width:0;border:0;background:transparent;outline:none;
+  font-size:17px;font-weight:600;color:#3a422c}
+.input input::placeholder{color:var(--placeholder)}
+.eye{color:#8f9682;display:grid;place-items:center}
+.forgot{display:block;text-align:right;margin:15px 4px 4px;color:var(--accent);font-weight:800;font-size:15.5px}
+.role-note{margin:6px 4px 0;font-size:15px;line-height:1.4;color:var(--muted);font-weight:600}
+.btn-primary{margin-top:20px;width:100%;height:58px;border-radius:999px;background:var(--btn-green);
+  color:#fff;font-size:18.5px;font-weight:800;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-btn)}
+.btn-primary .ic{width:21px;height:21px;stroke-width:2.2}
+.divider{display:flex;align-items:center;gap:14px;margin:20px 0 14px;color:#a2a894;
+  font-size:12.5px;font-weight:800;letter-spacing:.09em}
+.divider::before,.divider::after{content:"";flex:1;height:1.5px;background:#e7eadd}
+.btn-google{width:100%;height:56px;border-radius:999px;background:var(--input-bg);
+  font-size:17px;font-weight:800;color:#2f3a1e;
+  display:flex;align-items:center;justify-content:center;gap:12px}
+.trust-row{display:flex;justify-content:center;gap:56px;padding:34px 20px 6px;flex-wrap:wrap}
+.trust{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--accent)}
+.trust .ic{width:26px;height:26px}
+.trust span{font-size:15px;font-weight:700;color:#8f9682}
+
+/* cart page */
+.cart-layout{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+.cart-list{display:flex;flex-direction:column;gap:12px}
+.cart-row{display:flex;align-items:center;gap:14px;background:var(--card);
+  border:1px solid var(--card-border);border-radius:24px;padding:14px;box-shadow:var(--shadow-card)}
+.cart-thumb{width:64px;height:64px;flex:none;border-radius:18px;object-fit:cover;background:var(--tile)}
+.cart-thumb-emoji{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);
+  display:grid;place-items:center;font-size:30px}
+.cart-info{flex:1;min-width:0}
+.cart-item-name{font-size:16.5px;font-weight:800}
+.cart-item-farm{margin-top:2px;font-size:13px;font-weight:600;color:var(--muted)}
+.cart-item-price{margin-top:4px;font-size:14px;font-weight:800;color:var(--accent)}
+.qty{display:flex;align-items:center;gap:10px;flex:none}
+.qty button{width:34px;height:34px;border-radius:12px;background:var(--tile);
+  color:var(--accent);font-size:18px;font-weight:900;display:grid;place-items:center}
+.qty span{min-width:26px;text-align:center;font-size:16px;font-weight:800}
+.cart-line{flex:none;font-size:16px;font-weight:900;color:var(--green-900);min-width:74px;text-align:right}
+.cart-remove{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tile);
+  color:#8f9682;display:grid;place-items:center}
+.cart-remove .ic{width:16px;height:16px}
+.cart-summary{background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius-card);padding:24px;box-shadow:var(--shadow-card)}
+.cart-summary h3{font-size:20px;font-weight:900}
+.sum-row{display:flex;justify-content:space-between;margin-top:14px;font-size:15.5px;font-weight:700;color:#6b7358}
+.sum-row.total{border-top:1.5px solid #e7eadd;padding-top:14px;margin-top:16px;
+  font-size:19px;font-weight:900;color:var(--green-900)}
+.btn-checkout{margin-top:18px;width:100%;height:54px;border-radius:999px;
+  background:var(--btn-green);color:#fff;font-size:17px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-btn)}
+.btn-checkout .ic{width:20px;height:20px;stroke-width:2.2}
+.btn-shop{margin-top:10px;width:100%;height:50px;border-radius:999px;background:var(--tile);
+  color:var(--accent);font-size:15.5px;font-weight:800;display:grid;place-items:center}
+.cart-empty{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-card);
+  padding:48px 24px;text-align:center;box-shadow:var(--shadow-card);
+  max-width:560px;width:100%;margin:0 auto}
+.cart-empty-tile{width:112px;height:112px;border-radius:32px;
+  background:linear-gradient(155deg,var(--green-500),var(--green-900));
+  display:grid;place-items:center;margin:0 auto;box-shadow:0 14px 30px rgba(29,98,18,.24)}
+.cart-empty h3{margin-top:16px;font-size:21px;font-weight:900}
+.cart-empty-links{margin-top:18px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.cart-empty-links a{background:var(--btn-green);color:#fff;font-weight:800;font-size:15px;
+  padding:12px 22px;border-radius:999px;box-shadow:0 8px 16px rgba(62,112,21,.24)}
+
+/* login: error message + seeded demo accounts */
+.login-error{margin-top:14px;background:#fdeaea;color:#b3261e;font-size:14.5px;font-weight:700;
+  padding:10px 14px;border-radius:14px;text-align:center;line-height:1.4}
+.demo-accounts{max-width:470px;margin:16px auto 0;background:var(--card);border:1px solid var(--card-border);
+  border-radius:24px;padding:18px 20px;box-shadow:var(--shadow-card)}
+.demo-accounts h4{font-size:15.5px;font-weight:900;color:var(--green-900)}
+.demo-sub{margin-top:3px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.demo-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.demo-role{background:var(--tile);color:var(--accent);font-size:12px;font-weight:800;
+  padding:4px 10px;border-radius:999px;flex:none}
+.demo-cred{flex:1;min-width:150px;font-size:14px;font-weight:700;color:#3a422c}
+.demo-fill{background:var(--btn-green);color:#fff;font-size:13px;font-weight:800;
+  padding:7px 14px;border-radius:999px;flex:none}
+
+/* joined button, modal, order confirmation */
+.btn-join.joined{background:#fff;color:var(--accent);border:2px solid var(--accent);
+  box-shadow:none;padding:9px 18px}
+.ev-count{font-weight:800;color:var(--accent)}
+.modal-overlay{position:fixed;inset:0;background:rgba(31,43,17,.45);display:none;place-items:center;z-index:90;padding:20px}
+.modal-overlay.show{display:grid}
+.modal{position:relative;background:var(--card);border-radius:28px;max-width:460px;width:100%;
+  padding:30px 26px;box-shadow:0 24px 60px rgba(31,43,17,.25)}
+.modal h3{font-size:22px;font-weight:900;padding-right:30px}
+.modal p{margin-top:10px;font-size:15px;font-weight:600;color:#6b7358;line-height:1.55}
+.modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;
+  background:var(--tile);color:#8f9682;display:grid;place-items:center}
+.modal-close .ic{width:16px;height:16px}
+.order-done{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-card);
+  padding:48px 24px;text-align:center;box-shadow:var(--shadow-card);max-width:560px;margin:0 auto}
+.order-done .check{width:74px;height:74px;border-radius:50%;background:var(--tile);color:var(--accent);
+  display:grid;place-items:center;margin:0 auto}
+.order-done .check .ic{width:34px;height:34px;stroke-width:2.4}
+.order-done h3{margin-top:16px;font-size:24px;font-weight:900}
+.order-done p{margin-top:8px;font-size:15.5px;font-weight:600;color:var(--muted);line-height:1.5}
+.order-done .btn-shop{max-width:260px;margin-top:20px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#1f2b11;color:#fff;font-size:14.5px;font-weight:700;
+  padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:80;white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* responsive */
+@media (max-width:920px){
+  .role-grid{grid-template-columns:1fr;max-width:520px}
+  .produce-grid{grid-template-columns:repeat(2,1fr)}
+  .event-grid{grid-template-columns:1fr}
+  .feature-grid,.steps-grid{grid-template-columns:1fr;max-width:520px;margin:0 auto}
+  .cart-layout{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .nav-links{order:3;width:100%;justify-content:center;margin:2px 0 0}
+  .btn-login{margin-left:auto}
+  .hero-panel{padding:48px 20px 118px;border-radius:0 0 34px 34px}
+  .logo-tile{width:96px;height:96px;border-radius:28px}
+  .role-grid{margin-top:-66px}
+  .page-banner{border-radius:0 0 34px 34px;padding:38px 20px 42px}
+  .cta-panel{border-radius:34px}
+  section{scroll-margin-top:120px}
+  .produce-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .trust-row{gap:30px}
+  .cart-row{flex-wrap:wrap}
+  .cart-info{min-width:55%}
+  .qty{margin-left:auto}
+}
+</style>
+</head>
+<body><nav class="navbar"><div class="wrap navbar-inner">
+  <a class="brand" href="index.html"><span class="brand-tile"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true">
+<circle cx="57" cy="17" r="7" fill="#f5a623"/>
+<path d="M30 44 C30 30 40 22 52 20" stroke="#ffffff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M33 33 C24 31 20 24 21 17 C29 17 35 23 33 33 Z" fill="#ffffff"/>
+<path d="M42 27 C43 19 49 14 57 14 C57 22 51 28 42 27 Z" fill="#dcefc0"/>
+<rect x="14" y="42" width="52" height="9" rx="4.5" fill="#ffffff"/>
+<path d="M18 51 L23 66 C24 69 27 71 30 71 L50 71 C53 71 56 69 57 66 L62 51 Z" fill="#ffffff"/>
+<rect x="30" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="38" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="46" y="55" width="4" height="9" rx="2" fill="#3f7d16"/></svg></span><span class="brand-name">GleanGrid</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="vegetables.html">Vegetables</a>
+    <a href="fruits.html" class="active">Fruits</a>
+    <a href="gleans.html">Gleans</a>
+    <a href="meal-planner.html">Meal Planner</a>
+    <a href="farmer-dashboard.html">My Listings</a>
+    <a href="index.html#how">How it works</a>
+  </div>
+  <a class="btn-cart" href="cart.html" aria-label="Cart"><svg class="ic" viewBox="0 0 24 24"><path d="M5 10h14l-1.6 8.2A2 2 0 0 1 15.4 20H8.6a2 2 0 0 1-2-1.8L5 10z"/><path d="M4 10h16"/><path d="M9 14v2"/><path d="M12 14v2"/><path d="M15 14v2"/><path d="M12 10c0-3 2-5.5 5-6-.3 3-2 5.4-5 6z"/></svg><span class="cart-badge" id="cartCount">0</span></a>
+  <a class="btn-login" id="navLogin" href="login.html"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V8a4 4 0 0 1 8 0"/></svg>Log in</a>
+</div></nav>
+<header class="page-banner"><h1>Fruits</h1><p>Sweet surplus fruit, straight from the orchard — add them to your cart.</p></header>
+<section class="section" id="surplus" style="padding-top:44px"><div class="wrap">
+  <p class="page-intro">Only fruits on this page — apples, oranges, bananas, mangoes, grapes and pomegranates, with farmer and price on every card.</p>
+  <div class="produce-grid">
+<div class="produce-card">
+  <img class="produce-img" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/db5d5f95e8c2.jpg" alt="Apples — real photo of fresh surplus apples" loading="lazy">
+  <div class="produce-name">Apples</div>
+  <div class="produce-farmer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg>Farmer Sajid · Orchard Lane</div>
+  <div class="price-row"><span class="price">Rs 250</span><span class="unit">/ kg</span><span class="dist">3.1 km</span></div>
+  <button class="btn-add" onclick="addToCart('f1','Apples','Orchard Lane','Farmer Sajid',250,'kg','https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/db5d5f95e8c2.jpg')"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg> Add to Cart</button>
+</div>
+<div class="produce-card">
+  <img class="produce-img" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2f4cb5f0ccbf.jpg" alt="Oranges — real photo of fresh surplus oranges" loading="lazy">
+  <div class="produce-name">Oranges</div>
+  <div class="produce-farmer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg>Farmer Mehmood · Sun Grove</div>
+  <div class="price-row"><span class="price">Rs 180</span><span class="unit">/ kg</span><span class="dist">4.0 km</span></div>
+  <button class="btn-add" onclick="addToCart('f2','Oranges','Sun Grove','Farmer Mehmood',180,'kg','https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2f4cb5f0ccbf.jpg')"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg> Add to Cart</button>
+</div>
+<div class="produce-card">
+  <img class="produce-img" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0cabee6e4533.jpeg" alt="Bananas — real photo of fresh surplus bananas" loading="lazy">
+  <div class="produce-name">Bananas</div>
+  <div class="produce-farmer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg>Farmer Mehmood · Sun Grove</div>
+  <div class="price-row"><span class="price">Rs 150</span><span class="unit">/ dozen</span><span class="dist">4.2 km</span></div>
+  <button class="btn-add" onclick="addToCart('f3','Bananas','Sun Grove','Farmer Mehmood',150,'dozen','https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0cabee6e4533.jpeg')"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg> Add to Cart</button>
+</div>
+<div class="produce-card">
+  <img class="produce-img" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a769454a4f9f.jpeg" alt="Mangoes — real photo of fresh surplus mangos" loading="lazy">
+  <div class="produce-name">Mangoes</div>
+  <div class="produce-farmer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg>Farmer Ali · Green Valley Farm</div>
+  <div class="price-row"><span class="price">Rs 300</span><span class="unit">/ kg</span><span class="dist">2.4 km</span></div>
+  <button class="btn-add" onclick="addToCart('f4','Mangoes','Green Valley Farm','Farmer Ali',300,'kg','https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a769454a4f9f.jpeg')"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg> Add to Cart</button>
+</div>
+<div class="produce-card">
+  <img class="produce-img" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f2ea54e7007d.jpg" alt="Grapes — real photo of fresh surplus grapess" loading="lazy">
+  <div class="produce-name">Grapes</div>
+  <div class="produce-farmer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg>Farmer Riaz · Riverside Beds</div>
+  <div class="price-row"><span class="price">Rs 350</span><span class="unit">/ kg</span><span class="dist">3.8 km</span></div>
+  <button class="btn-add" onclick="addToCart('f5','Grapes','Riverside Beds','Farmer Riaz',350,'kg','https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f2ea54e7007d.jpg')"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg> Add to Cart</button>
+</div>
+<div class="produce-card">
+  <img class="produce-img" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c516c86369fd.jpg" alt="Pomegranates — real photo of fresh surplus pomegranates" loading="lazy">
+  <div class="produce-name">Pomegranates</div>
+  <div class="produce-farmer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg>Farmer Tariq · Orchard Lane</div>
+  <div class="price-row"><span class="price">Rs 400</span><span class="unit">/ kg</span><span class="dist">5.2 km</span></div>
+  <button class="btn-add" onclick="addToCart('f6','Pomegranates','Orchard Lane','Farmer Tariq',400,'kg','https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c516c86369fd.jpg')"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 8H6.2"/></svg> Add to Cart</button>
+</div>
+  </div>
+</div></section>
+<footer class="footer"><div class="wrap footer-inner">
+  <a class="brand" href="index.html"><span class="brand-tile"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true">
+<circle cx="57" cy="17" r="7" fill="#f5a623"/>
+<path d="M30 44 C30 30 40 22 52 20" stroke="#ffffff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M33 33 C24 31 20 24 21 17 C29 17 35 23 33 33 Z" fill="#ffffff"/>
+<path d="M42 27 C43 19 49 14 57 14 C57 22 51 28 42 27 Z" fill="#dcefc0"/>
+<rect x="14" y="42" width="52" height="9" rx="4.5" fill="#ffffff"/>
+<path d="M18 51 L23 66 C24 69 27 71 30 71 L50 71 C53 71 56 69 57 66 L62 51 Z" fill="#ffffff"/>
+<rect x="30" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="38" y="55" width="4" height="9" rx="2" fill="#3f7d16"/>
+<rect x="46" y="55" width="4" height="9" rx="2" fill="#3f7d16"/></svg></span><span class="brand-name">GleanGrid</span></a>
+  <div class="footer-links">
+    <a href="vegetables.html">Vegetables</a>
+    <a href="fruits.html">Fruits</a>
+    <a href="gleans.html">Gleans</a>
+    <a href="meal-planner.html">Meal Planner</a>
+    <a href="farmer-dashboard.html">My Listings</a>
+    <a href="#" data-modal="privacy">Privacy</a>
+    <a href="#" data-modal="contact">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 GleanGrid — fresh from the fields, shared with everyone</div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    <div id="modalPrivacy" data-panel hidden>
+      <h3>Privacy policy</h3>
+      <p>GleanGrid is a static demo, so nothing you do here leaves your browser. In a production build this page would explain what data we store — your name, email and pickup history — how it is used to coordinate gleans between farms and customers, and that it is never sold or shared with third parties.</p>
+      <p>Right now your cart and joined events are saved only in your own device's local storage.</p>
+    </div>
+    <div id="modalContact" data-panel hidden>
+      <h3>Contact us</h3>
+      <p>GleanGrid demo — write to the coordination team at <b>hello@gleangrid.example</b> or call <b>0300-0000000</b> (placeholder details for this demo).</p>
+      <p>Partner farms: Green Valley Farm, Riverside Beds, Orchard Lane and Sun Grove. In a production build each farm would have its own contact page here.</p>
+    </div>
+  </div>
+</div>
+<script>
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+document.querySelectorAll("[data-demo]").forEach(el =>
+  el.addEventListener("click", e => { e.preventDefault(); showToast("Static demo — link is not wired up yet"); })
+);
+function getCart(){
+  try { return JSON.parse(localStorage.getItem("gg_cart")) || {}; } catch(e){ return {}; }
+}
+function cartCount(){ const c = getCart(); return Object.values(c).reduce((s,i)=>s+i.qty,0); }
+function updateCartBadge(){
+  const el = document.getElementById("cartCount");
+  if (!el) return;
+  const n = cartCount();
+  el.textContent = n;
+  el.style.display = n ? "grid" : "none";
+}
+function addToCart(id, name, farm, farmer, price, unit, img){
+  const c = getCart();
+  if (!c[id]) c[id] = {name, farm, farmer, price, unit, img, qty: 0};
+  c[id].qty += 1;
+  localStorage.setItem("gg_cart", JSON.stringify(c));
+  updateCartBadge();
+  showToast(name + " added to cart — Rs " + price + " / " + unit);
+}
+updateCartBadge();
+/* modal (Privacy / Contact) */
+const modalOverlay = document.getElementById("modalOverlay");
+function openModal(which){
+  if (!modalOverlay) return;
+  const targetId = "modal" + which.charAt(0).toUpperCase() + which.slice(1);
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = (p.id !== targetId));
+  modalOverlay.classList.add("show");
+}
+function closeModal(){ if (modalOverlay) modalOverlay.classList.remove("show"); }
+document.querySelectorAll("[data-modal]").forEach(el =>
+  el.addEventListener("click", e => { e.preventDefault(); openModal(el.getAttribute("data-modal")); }));
+const modalCloseBtn = document.getElementById("modalClose");
+if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
+if (modalOverlay) modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+/* role-based UI: farmer sees listing banner, no cart buttons */
+(function(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem("gg_session")); } catch(e){ s = null; }
+  const isFarmer = s && s.role === "Farmer";
+  if (isFarmer){
+    const navCart = document.querySelector(".btn-cart");
+    if (navCart) navCart.style.display = "none";
+    document.querySelectorAll(".btn-add").forEach(b => b.style.display = "none");
+    const bannerP = document.querySelector(".page-banner p");
+    if (bannerP) bannerP.textContent = "These are the fruits buyers can see. To list your own surplus, use the Farmer Dashboard.";
+    const pageIntro = document.querySelector(".page-intro");
+    if (pageIntro) pageIntro.textContent = "As a farmer, you can't buy from here. Visit your dashboard to add or edit your own fruit listings.";
+    const section = document.getElementById("surplus");
+    if (section){
+      const cta = document.createElement("div");
+      cta.style.cssText = "max-width:1100px;margin:0 auto 16px;padding:0 20px";
+      cta.innerHTML = '<a href="farmer-dashboard.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--btn-green);color:#fff;font-weight:800;font-size:15.5px;padding:12px 22px;border-radius:999px;box-shadow:var(--shadow-btn)"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:2.2"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>Go to my Farmer Dashboard</a>';
+      section.parentNode.insertBefore(cta, section);
+    }
+  }
+})();
+/* demo session + profile dropdown menu */
+(function(){
+  if(!document.getElementById('pmStyle')){
+    var st=document.createElement('style');st.id='pmStyle';
+    st.textContent=".btn-login.has-menu{cursor:pointer;position:relative}.btn-login.has-menu .chev{transition:transform .2s}.btn-login.has-menu.open .chev{transform:rotate(180deg)}.profile-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid #e7f0da;border-radius:20px;box-shadow:0 16px 40px rgba(31,43,17,.18);min-width:250px;padding:8px;z-index:60;display:none}.profile-menu.open{display:block}.pm-header{padding:12px 14px 10px;border-bottom:1px solid #e7eadd;margin-bottom:6px}.pm-name{font-size:16px;font-weight:900;color:#17310e}.pm-email{font-size:13px;font-weight:600;color:#7e8a6e;margin-top:2px;word-break:break-all}.pm-role{display:inline-block;background:#e8f3da;color:#2f8417;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-top:6px;text-transform:uppercase;letter-spacing:.05em}.profile-menu a{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font-size:14.5px;font-weight:700;color:#17310e;text-decoration:none}.profile-menu a:hover{background:#e8f3da}.profile-menu a svg{color:#2f8417;flex:none}.pm-logout{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font-size:14.5px;font-weight:700;color:#b3261e;background:none;border:0;cursor:pointer;text-align:left;font-family:inherit}.pm-logout:hover{background:#fdeaea}.pm-logout svg{color:#b3261e;flex:none}";
+    document.head.appendChild(st);
+  }
+  var el=document.getElementById("navLogin");if(!el)return;
+  var s=null;try{s=JSON.parse(localStorage.getItem("gg_session"));}catch(e){s=null;}
+  if(!s||!s.name)return;
+  var USER_IC='<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
+  var CHEV_IC='<svg class="ic chev" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg>';
+  el.removeAttribute("href");
+  el.innerHTML=USER_IC+"<span>Hi, "+s.name.split(" ")[0]+"</span>"+CHEV_IC;
+  el.classList.add("has-menu");
+  var isFarmer=s.role==="Farmer";
+  var menu=document.createElement("div");menu.className="profile-menu";
+  var roleLink=isFarmer
+    ?'<a href="farmer-dashboard.html"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 16v-3a2 2 0 0 1 2-2h6l3-3h3v8"/><path d="M4 16h14"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M7 8V5"/><path d="M5 6.5h4"/></svg> My Listings</a>'
+    :'<a href="cart.html"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 10h14l-1.6 8.2A2 2 0 0 1 15.4 20H8.6a2 2 0 0 1-2-1.8L5 10z"/><path d="M4 10h16"/><path d="M9 14v2"/><path d="M12 14v2"/><path d="M15 14v2"/></svg> My Cart</a>';
+  var mealLink=isFarmer?'':'<a href="meal-planner.html"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/><path d="M17 14l4 3-4 3z"/></svg> Meal Planner</a>';
+  menu.innerHTML='<div class="pm-header"><div class="pm-name">'+s.name+'</div><div class="pm-email">'+s.email+'</div><span class="pm-role">'+s.role+'</span></div>'+roleLink+mealLink+'<button class="pm-logout" id="pmLogout"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Log out</button>';
+  el.appendChild(menu);
+  el.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();menu.classList.toggle("open");el.classList.toggle("open");});
+  document.addEventListener("click",function(e){if(!el.contains(e.target)){menu.classList.remove("open");el.classList.remove("open");}});
+  menu.querySelector("#pmLogout").addEventListener("click",function(e){e.stopPropagation();localStorage.removeItem("gg_session");if(typeof showToast==="function")showToast("Logged out — see you soon!");setTimeout(function(){location.reload();},600);});
+  if(isFarmer){document.querySelectorAll('.nav-links a[href="meal-planner.html"]').forEach(function(a){a.style.display='none';});
+  }
+})();
+</script>
+</body></html>
